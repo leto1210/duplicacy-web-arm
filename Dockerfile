@@ -6,7 +6,7 @@ ARG DUPLICACY_SHA256_ARM=55322e83da1f5813466d8ed1f99072435482b7ec64c793655cce3fe
 ARG DUPLICACY_SHA256_ARM64=7f6db2c7fc2322f33b960ea714f166f199a148155e4b5cd6ad8958768c3f7757
 
 # Choisir l'image Alpine en fonction de l'architecture
-FROM arm32v7/alpine:3.24.4 AS base-armv7
+FROM arm32v7/alpine:3.25.0 AS base-armv7
 FROM arm64v8/alpine:3.24.4 AS base-arm64
 
 

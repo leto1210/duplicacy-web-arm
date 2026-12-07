@@ -7,7 +7,7 @@ ARG DUPLICACY_SHA256_ARM64=7f6db2c7fc2322f33b960ea714f166f199a148155e4b5cd6ad895
 
 # Choisir l'image Alpine en fonction de l'architecture
 FROM arm32v7/alpine:3.24.4 AS base-armv7
-FROM arm64v8/alpine:3.24.4 AS base-arm64
+FROM arm64v8/alpine:3.25.0 AS base-arm64
 
 
 # Utiliser l'image appropriée en fonction de $ARCH

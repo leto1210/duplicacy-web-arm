@@ -57,6 +57,7 @@ bash -n launch.sh
 ### Security Requirements
 - All downloaded binaries must be verified with `sha256sum -c` before `chmod +x`
 - SHA256 values are stored as `ARG` at the top of each Dockerfile and must be updated with every version bump
+- If `acrosync.com` is unreachable, the build downloads `duplicacy_web` from the Internet Archive copy of the same URL; the SHA256 check still applies. A release that is not archived yet cannot be fetched this way, and the weekly version-update workflow still needs `acrosync.com`.
 - Run containers as non-root user when possible (USR_ID/GRP_ID via `su-exec`)
 - Use minimal base images (Alpine Linux, pinned to exact patch version)
 - Clean up apk caches and temp files in the same RUN layer as the install

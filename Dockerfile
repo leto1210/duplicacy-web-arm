@@ -37,6 +37,7 @@ ARG DUPLICACY_WEB_SHA256_ARM
 ARG DUPLICACY_WEB_SHA256_ARM64
 ARG DUPLICACY_SHA256_ARM
 ARG DUPLICACY_SHA256_ARM64
+# Secours Internet Archive si acrosync.com est indisponible (le sha256sum protège l'intégrité)
 RUN set -e; \
     case "$ARCH" in \
       armv7) DUPLICACY_WEB_ARCH="arm"; DUPLICACY_ARCH="arm"; DUPLICACY_WEB_SHA256="$DUPLICACY_WEB_SHA256_ARM"; DUPLICACY_SHA256="$DUPLICACY_SHA256_ARM" ;; \
@@ -44,7 +45,8 @@ RUN set -e; \
       *) echo "Architecture non prise en charge : $ARCH" >&2; exit 1 ;; \
     esac; \
     echo "Téléchargement pour $ARCH"; \
-    if ! wget -nv -O /usr/local/bin/duplicacy_web "https://acrosync.com/duplicacy-web/duplicacy_web_linux_${DUPLICACY_WEB_ARCH}_${DUPLICACY_WEB_VERSION}"; then \
+    if ! wget -T 30 -nv -O /usr/local/bin/duplicacy_web "https://acrosync.com/duplicacy-web/duplicacy_web_linux_${DUPLICACY_WEB_ARCH}_${DUPLICACY_WEB_VERSION}" \
+      && ! wget -T 60 -nv -O /usr/local/bin/duplicacy_web "https://web.archive.org/web/2026id_/https://acrosync.com/duplicacy-web/duplicacy_web_linux_${DUPLICACY_WEB_ARCH}_${DUPLICACY_WEB_VERSION}"; then \
       echo "Échec du téléchargement de duplicacy_web pour $ARCH" >&2; exit 1; \
     fi; \
     if ! wget -nv -O /usr/local/bin/duplicacy "https://github.com/gilbertchen/duplicacy/releases/download/v${DUPLICACY_VERSION}/duplicacy_linux_${DUPLICACY_ARCH}_${DUPLICACY_VERSION}"; then \

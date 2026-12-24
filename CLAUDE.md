@@ -38,6 +38,8 @@ Container startup is a two-script chain:
 
 Binary integrity is verified at build time via `sha256sum`. SHA256 hashes are stored as `ARG` values at the top of `Dockerfile` — update them alongside version bumps.
 
+If `acrosync.com` is unreachable, the build downloads `duplicacy_web` from the Internet Archive copy of the same URL; the SHA256 check still applies. A release that is not archived yet cannot be fetched this way, and the weekly version-update workflow still needs `acrosync.com`.
+
 ## Version Updates
 
 When bumping `DUPLICACY_WEB_VERSION` or `DUPLICACY_VERSION`, update **all three** Dockerfiles and `README.md`. The weekly CI workflow (`update-duplicacy-versions.yml`) automates this: it bumps version strings **and** fetches and patches the 4 SHA256 ARG values in all three Dockerfiles. If bumping manually, compute the SHA256 for each binary (`wget` then `sha256sum`) and update the ARG values accordingly.

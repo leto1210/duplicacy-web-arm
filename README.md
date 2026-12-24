@@ -60,6 +60,7 @@ GitHub Actions includes security controls for published images:
 - Trivy scans `latest-armv7` and `latest-arm64` for CRITICAL and HIGH vulnerabilities after each successful build. Fixable findings block the workflow.
 - All GitHub Actions are pinned to commit SHAs to reduce supply-chain risk.
 - Downloaded binaries are verified against SHA256 checksums before being made executable.
+- If `acrosync.com` is unreachable, the build downloads `duplicacy_web` from the Internet Archive copy of the same URL; the SHA256 check still applies. A release that is not archived yet cannot be fetched this way, and the weekly version-update workflow still needs `acrosync.com`.
 
 ## Automated Version Updates
 

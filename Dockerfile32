@@ -30,9 +30,11 @@ RUN apk update && \
 ARG DUPLICACY_WEB_SHA256_ARM
 ARG DUPLICACY_SHA256_ARM
 # Télécharger et vérifier les binaires pour armv7
+# Secours Internet Archive si acrosync.com est indisponible (le sha256sum protège l'intégrité)
 RUN set -e; \
     echo "Téléchargement pour armv7"; \
-    if ! wget -nv -O /usr/local/bin/duplicacy_web "https://acrosync.com/duplicacy-web/duplicacy_web_linux_arm_${DUPLICACY_WEB_VERSION}"; then \
+    if ! wget -T 30 -nv -O /usr/local/bin/duplicacy_web "https://acrosync.com/duplicacy-web/duplicacy_web_linux_arm_${DUPLICACY_WEB_VERSION}" \
+      && ! wget -T 60 -nv -O /usr/local/bin/duplicacy_web "https://web.archive.org/web/2026id_/https://acrosync.com/duplicacy-web/duplicacy_web_linux_arm_${DUPLICACY_WEB_VERSION}"; then \
       echo "Échec du téléchargement de duplicacy_web pour armv7" >&2; exit 1; \
     fi; \
     if ! wget -nv -O /usr/local/bin/duplicacy "https://github.com/gilbertchen/duplicacy/releases/download/v${DUPLICACY_VERSION}/duplicacy_linux_arm_${DUPLICACY_VERSION}"; then \

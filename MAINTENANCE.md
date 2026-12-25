@@ -24,6 +24,7 @@ This document captures practical maintenance lessons and operational conventions
 - Official image builds are handled by `.github/workflows/docker-image.yml` using `Dockerfile` and the `ARCH` build argument.
 - Security scanning is handled by `.github/workflows/trivy.yml` for both `latest-armv7` and `latest-arm64`. Trivy fails the workflow (`exit-code: 1`) on fixable CRITICAL/HIGH CVEs; unfixed vulnerabilities are ignored (`ignore-unfixed: true`).
 - Weekly version update automation is handled by `.github/workflows/update-duplicacy-versions.yml`. It updates both the version strings and the SHA256 checksums in all Dockerfiles.
+- If `acrosync.com` is unreachable, the build downloads `duplicacy_web` from the Internet Archive copy of the same URL; the SHA256 check still applies. A release that is not archived yet cannot be fetched this way, and the weekly version-update workflow still needs `acrosync.com`.
 - GitHub Actions workflow linting is handled by `.github/workflows/actionlint.yml`.
 - Dependency review and Trivy DB cache refresh each have dedicated workflows.
 - All GitHub Actions are pinned to full commit SHAs with a version comment (e.g., `# v4.2.0`). Update SHAs when upgrading action versions.

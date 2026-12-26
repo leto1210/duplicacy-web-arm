@@ -18,6 +18,8 @@ This document captures practical maintenance lessons and operational conventions
 - Pin base images to exact patch versions (e.g., `alpine:3.23.4` not `alpine:3.23`) for deterministic and reproducible builds. Update the patch version when Alpine releases a new patch.
 - Legacy Dockerfiles (`Dockerfile32`, `Dockerfile64`) must maintain the same security controls as the main `Dockerfile` (SHA256 verification, binary integrity checks) even if they are not used in primary CI.
 - A `.dockerignore` file should exclude `.git`, `.github`, legacy Dockerfiles, and documentation files to keep the build context minimal and avoid accidentally including sensitive or irrelevant files.
+- A changed SSH host key on a self-hosted runner does not always mean the runner changed: the name may resolve to another machine. Identify the presented key before running `ssh-keygen -R`, otherwise the wrong host becomes trusted under the runner's name.
+- An IPv4-only local DNS entry can be bypassed when a public wildcard covers the same domain: the `AAAA` query falls through to the wildcard `CNAME`, and macOS can then use it for IPv4 too. Give local names both `A` and `AAAA` records, or drop the wildcard.
 
 ## Current CI Conventions
 
@@ -28,6 +30,20 @@ This document captures practical maintenance lessons and operational conventions
 - GitHub Actions workflow linting is handled by `.github/workflows/actionlint.yml`.
 - Dependency review and Trivy DB cache refresh each have dedicated workflows.
 - All GitHub Actions are pinned to full commit SHAs with a version comment (e.g., `# v4.2.0`). Update SHAs when upgrading action versions.
+
+## Self-Hosted Runner SSH Access
+
+If `ssh <runner>` reports `REMOTE HOST IDENTIFICATION HAS CHANGED`:
+
+1. Find which known host owns the presented key: `ssh-keygen -lf ~/.ssh/known_hosts | grep '<fingerprint>'`. A match under another name points to a name resolution problem, not a new runner key.
+2. Check the runner by IP: `ssh-keyscan -t ed25519 <runner-ip> | ssh-keygen -lf -`. It should match the key already stored for the runner.
+3. Compare DNS answers with what macOS uses: `dig <runner-fqdn> A`, `dig <runner-fqdn> AAAA`, then `dscacheutil -q host -a name <runner-fqdn>`.
+4. Fix the missing local `AAAA` record, then flush the macOS cache: `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`.
+5. Set `HostName <runner-ip>` in the runner's `~/.ssh/config` block, with a DHCP reservation, so SSH does not depend on DNS.
+
+If the host key is accepted but login fails, check that the private key is mode `600` and that its public key is installed on the runner (`ssh-copy-id -i <key>.pub <runner>`).
+
+Only remove the stored key once the runner's new key has been confirmed out of band, for example after a reinstall. This repository is public: keep real addresses, domains, and host names out of it.
 
 ## Maintenance Guidelines
 
